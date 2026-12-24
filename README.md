@@ -79,32 +79,36 @@ The same Quilt sheet runs on all three. The cells that need LLM compilation just
 
 ## ✦ Install
 
+`@quilt/pincher` is not on npm, and it has no runtime dependencies. From a clone:
+
 ```bash
-npm install @quilt/pincher
+git clone https://github.com/SuperInstance/quilt-pincher.git
+cd quilt-pincher
+npm install
+npx tsx examples/devops-bot.ts   # a stand-in compiler, no API key
 ```
 
 ## ✦ Quick start
 
+`PincherSheet` describes the engine as six cells and hands you the engine to
+run. Save as `demo.ts` in the clone:
+
 ```ts
-import { QuiltEngine, parseSheet } from '@quilt/core';
-import { PincherSheet } from '@quilt/pincher';
+import { PincherSheet, runPinch } from './src/index.js';
 
-const sheet = PincherSheet({
-  embedder: { model: '@cf/baai/bge-small-en-v1.5' },
-  vectorStore: { backend: 'memory' },
-  veto: { sandbox: 'wasm', network: 'local' },
-  compiler: { provider: 'zai', model: 'glm-4.5' },  // optional
-});
+const sheet = PincherSheet({ name: 'my-agent' });
 
-const engine = new QuiltEngine('my-agent');
-engine.loadSheet(sheet);
-
-const result = await engine.run('pinch', {
+const result = await runPinch(sheet, {
   trigger: 'list running containers',
   context: { host: 'prod-01' },
 });
-// → instant match from reflex DB, or LLM compile + store
+console.log(result.kind);
+// → "error": the reflex DB is empty and no compiler is configured.
+//   examples/devops-bot.ts passes one, and then you see compiled, hit, confirm
 ```
+
+Read [docs/ONBOARDING.md](docs/ONBOARDING.md) before feeding it reflexes you did
+not write: actions run through `new Function` with full Node privileges.
 
 ## ✦ The .nail bundle
 
