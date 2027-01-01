@@ -53,9 +53,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '${{ matrix.node }}' }
       - run: npm ci
-      # typescript 7.x peer-conflicts with @typescript-eslint/parser 8.70.1
-      # (peers >=4.8.4 <6.1.0). Pin to 5.x until upstream adds TS7 support.
-      - run: npm install --save-dev typescript@^5.9.3
+      # The TS 7.1.2 compiler is installed via the npm:typescript alias (see
+      # package.json) and @typescript-eslint 8.79.0 accepts it, so the old
+      # "pin back to 5.x" downgrade is gone.
       - run: npm run typecheck
       - run: npm test
         # test/provenance.test.ts shells out to `gh api` to prove the pinned
@@ -73,7 +73,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
-      - run: npm install --save-dev typescript@^5.9.3
       - run: npm run build
       - name: dist is real
         run: test -s dist/index.js && test -s dist/index.d.ts
