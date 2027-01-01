@@ -39,14 +39,15 @@ SECURITY.md, CODEOWNERS, LICENSE (Apache-2.0), assets/splash.png
 - **Pinch / Reflex / PinchResult** — a pinch is `{trigger, context?, safety?}`;
   a reflex is `{id, embedding, intent, action, safety, confidence, hits,
   createdAt, lastHitAt, provenance?}`; a result is one of `hit | confirm |
-  compiled | vetoed | error` plus `latencyMs`.
+  confirmed | compiled | vetoed | error` plus `latencyMs`.
 - **Tier router** — `run()` embeds the trigger, queries top-5, then routes:
   `score < confirmThreshold (0.55)` → compile (SLOW; error if no compiler);
-  `>= hitThreshold (0.80)` → execute directly (FAST, kind `hit`); between →
-  confirm + execute (MEDIUM, kind `confirm`). The veto is consulted before
+  `>= hitThreshold (0.80)` and the same words as the reflex's `trigger` → execute
+  directly (FAST, kind `hit`); otherwise → offer it and run nothing (MEDIUM, kind
+  `confirm`), until the caller calls `confirm()` (kind `confirmed`) or `reject()`. The veto is consulted before
   every execution, including freshly compiled reflexes.
 - **Confidence law** — `0.5 + 0.49*log10(1+hits)`, capped 0.99: a reflex starts
-  at 0.5 and climbs logarithmically; `bumpHit` runs after each hit/confirm.
+  at 0.5 and climbs logarithmically; `bumpHit` runs after each hit or confirmed run.
 - **Sheet (6 cells)** — `pinch` (formula), `match` (program), `execute`
   (program), `veto` (listener), `compile` (ai), `store` (vector_store). The
   sheet is a DESCRIPTOR: `PincherSheet()` wraps a real `PincherEngine`; it does

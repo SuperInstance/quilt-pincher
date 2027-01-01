@@ -3,7 +3,7 @@
  *
  * The engine runs in three tiers (per the original pincher design):
  *   - FAST (<50ms): direct hit, no LLM
- *   - MEDIUM (~1s): confirmation + execute
+ *   - MEDIUM: near match, offered to the caller and never run until confirmed
  *   - SLOW (~5s): LLM compile new reflex
  *
  * The whole engine is a Quilt cell in a sheet.
@@ -12,6 +12,17 @@ import type {
   Pinch, PinchResult, PincherConfig, Reflex, Embedder, ReflexStore, Compiler, Veto,
 } from './types.js';
 import { conditionEmbedding, type ExoJFieldState } from '../hdc/exoj-field.js';
+
+/** Same words: spacing and the case of the first letter are ignored, nothing else. */
+function sameRequest(reflex: Reflex, pinch: Pinch): boolean {
+  const asked = normalize(pinch.trigger);
+  return asked !== '' && asked === normalize(reflex.trigger ?? reflex.intent);
+}
+
+function normalize(text: string): string {
+  const t = text.trim().replace(/\s+/g, ' ');
+  return t.charAt(0).toLowerCase() + t.slice(1);
+}
 
 export class PincherEngine {
   private embedder: Embedder;
@@ -32,19 +43,28 @@ export class PincherEngine {
     this.executionTimeoutMs = config.executionTimeoutMs ?? 5000;
   }
 
-  /** Run a pinch. Returns a result indicating the tier. */
+  /** Embed a pinch's trigger, conditioned on its ExoJ field state if it has one. */
+  private async embedQuery(pinch: Pinch): Promise<number[]> {
+    const embedding = await this.embedder.embed(pinch.trigger);
+    // ExoJ seam: a pinch may carry a field state in context. When it does, the
+    // query embedding is bound with the field hypervector, so reflexes are
+    // retrieved FIELD-CONDITIONED (same trigger, different field → different
+    // reflex). No field → identity, no conditioning.
+    return pinch.context?.exojField
+      ? conditionEmbedding(embedding, pinch.context.exojField as ExoJFieldState)
+      : embedding;
+  }
+
+  /**
+   * Run a pinch. An action runs only when the request is the one its reflex was
+   * taught, or when the compiler has just written it for this request. A near
+   * match comes back as `confirm` with nothing run: see `confirm` and `reject`.
+   */
   async run(pinch: Pinch): Promise<PinchResult> {
     const t0 = Date.now();
     try {
       // 1. Embed the trigger
-      const embedding = await this.embedder.embed(pinch.trigger);
-      // 1b. ExoJ seam: a pinch may carry a field state in context. When it
-      // does, the query embedding is bound with the field hypervector, so
-      // reflexes are retrieved FIELD-CONDITIONED (same trigger, different
-      // field → different reflex). No field → identity, no conditioning.
-      const query = pinch.context?.exojField
-        ? conditionEmbedding(embedding, pinch.context.exojField as ExoJFieldState)
-        : embedding;
+      const query = await this.embedQuery(pinch);
 
       // 2. Match against the reflex database
       const matches = await this.store.query(query, 5);
@@ -56,56 +76,69 @@ export class PincherEngine {
         return await this.compileAndStore(pinch, query, t0);
       }
 
-      const top = matches[0]!;
-      if (top.score >= this.hitThreshold) {
-        // 3b. Direct hit (FAST tier)
-        return await this.executeDirectly(top.reflex, pinch, t0);
-      }
-      // 3c. Confirm (MEDIUM tier)
-      return await this.confirmAndExecute(top.reflex, pinch, t0);
+      // 3b. Direct hit (FAST tier): high score AND the same words. The score
+      // alone is not enough: 'set trim to 5' and 'set trim to -5' embed alike.
+      const exact = matches.find((m) => m.score >= this.hitThreshold && sameRequest(m.reflex, pinch));
+      if (exact) return await this.runReflex('hit', exact.reflex, pinch, t0);
+
+      // 3c. Near match (MEDIUM tier): offer it, run nothing.
+      const { reflex, score } = matches[0]!;
+      const refusal = await this.refusal(reflex, pinch, t0);
+      return refusal ?? { kind: 'confirm', reflex, score, latencyMs: Date.now() - t0 };
     } catch (e) {
       return { kind: 'error', error: (e as Error).message, latencyMs: Date.now() - t0 };
     }
   }
 
-  /** Direct hit: skip confirmation, just execute. */
-  private async executeDirectly(reflex: Reflex, pinch: Pinch, t0: number): Promise<PinchResult> {
-    // Veto check
-    if (this.veto) {
-      const verdict = await this.veto.check(reflex, pinch);
-      if (!verdict.ok) {
-        return { kind: 'vetoed', reason: verdict.reason ?? 'vetoed', latencyMs: Date.now() - t0 };
-      }
+  /**
+   * Run the reflex a `confirm` result offered. Call this only after a person,
+   * or a rule you trust, has agreed that `reflex` is what `pinch` asked for.
+   */
+  async confirm(reflex: Reflex, pinch: Pinch): Promise<PinchResult> {
+    const t0 = Date.now();
+    try {
+      return await this.runReflex('confirmed', reflex, pinch, t0);
+    } catch (e) {
+      return { kind: 'error', error: (e as Error).message, latencyMs: Date.now() - t0 };
     }
-
-    // Execute
-    const output = await this.execute(reflex, pinch);
-    await this.bumpHit(reflex.id);
-    return { kind: 'hit', reflex, output, latencyMs: Date.now() - t0 };
   }
 
-  /** Confirm: increase confidence, then execute. */
-  private async confirmAndExecute(reflex: Reflex, pinch: Pinch, t0: number): Promise<PinchResult> {
-    if (this.veto) {
-      const verdict = await this.veto.check(reflex, pinch);
-      if (!verdict.ok) {
-        return { kind: 'vetoed', reason: verdict.reason ?? 'vetoed', latencyMs: Date.now() - t0 };
-      }
+  /** Turn down a `confirm` offer: compile a new reflex for the request instead. */
+  async reject(pinch: Pinch): Promise<PinchResult> {
+    const t0 = Date.now();
+    try {
+      return await this.compileAndStore(pinch, await this.embedQuery(pinch), t0);
+    } catch (e) {
+      return { kind: 'error', error: (e as Error).message, latencyMs: Date.now() - t0 };
     }
+  }
+
+  /** The veto's answer as a result, or undefined when the reflex may run. */
+  private async refusal(reflex: Reflex, pinch: Pinch, t0: number): Promise<PinchResult | undefined> {
+    const verdict = await this.veto?.check(reflex, pinch);
+    if (!verdict || verdict.ok) return undefined;
+    return { kind: 'vetoed', reason: verdict.reason ?? 'vetoed', latencyMs: Date.now() - t0 };
+  }
+
+  /** Veto check, execute, count the hit. */
+  private async runReflex(kind: 'hit' | 'confirmed', reflex: Reflex, pinch: Pinch, t0: number): Promise<PinchResult> {
+    const refusal = await this.refusal(reflex, pinch, t0);
+    if (refusal) return refusal;
     const output = await this.execute(reflex, pinch);
     await this.bumpHit(reflex.id);
-    return { kind: 'confirm', reflex, output, latencyMs: Date.now() - t0 };
+    return { kind, reflex, output, latencyMs: Date.now() - t0 };
   }
 
   /** Compile a new reflex via the LLM compiler. */
   private async compileAndStore(pinch: Pinch, embedding: number[], t0: number): Promise<PinchResult> {
     if (!this.compiler) {
-      return { kind: 'error', error: 'No compiler', latencyMs: Date.now() - t0 };
+      return { kind: 'error', error: 'No match and no compiler configured', latencyMs: Date.now() - t0 };
     }
     const compiled = await this.compiler.compile(pinch);
     const reflex: Reflex = {
       id: `reflex-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       embedding,
+      trigger: pinch.trigger,
       intent: compiled.intent,
       action: compiled.action,
       safety: pinch.safety ?? {},
@@ -115,12 +148,8 @@ export class PincherEngine {
       lastHitAt: 0,
       provenance: { compiledBy: 'compiler' },
     };
-    if (this.veto) {
-      const verdict = await this.veto.check(reflex, pinch);
-      if (!verdict.ok) {
-        return { kind: 'vetoed', reason: verdict.reason ?? 'vetoed', latencyMs: Date.now() - t0 };
-      }
-    }
+    const refusal = await this.refusal(reflex, pinch, t0);
+    if (refusal) return refusal;
     await this.store.insert(reflex);
     const output = await this.execute(reflex, pinch);
     return { kind: 'compiled', reflex, output, latencyMs: Date.now() - t0 };
@@ -128,7 +157,6 @@ export class PincherEngine {
 
   /** Execute a reflex — the action is a string; we treat it as a JavaScript expression. */
   private async execute(reflex: Reflex, pinch: Pinch): Promise<unknown> {
-    const start = Date.now();
     try {
       // The action is a string. In production this would be sandboxed.
       // For demo: we use eval-in-Function with the pinch context.

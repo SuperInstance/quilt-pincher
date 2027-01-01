@@ -146,9 +146,9 @@ describe('HDC embedder', () => {
 });
 
 describe('field-conditioned pinch (the ExoJ-Pincher seam)', () => {
-  function reflex(id: string, emb: number[], action: string): Reflex {
+  function reflex(id: string, trigger: string, emb: number[], action: string): Reflex {
     return {
-      id, embedding: emb, intent: id, action,
+      id, trigger, embedding: emb, intent: id, action,
       safety: {}, confidence: 0.9, hits: 10,
       createdAt: Date.now(), lastHitAt: Date.now(),
     };
@@ -162,9 +162,9 @@ describe('field-conditioned pinch (the ExoJ-Pincher seam)', () => {
     const trigger = 'gather the harvest';
     const fieldA = encodeField({ gamma: 0.9, eta: 0.1, delta: 0.2, iota: 0.5 });
     const fieldB = encodeField({ gamma: 0.1, eta: 0.9, delta: 0.8, iota: 0.2 });
-    await engine.addReflex(reflex('calm-stand', condition(await embedder.embed(trigger), fieldA),
+    await engine.addReflex(reflex('calm-stand', trigger, condition(await embedder.embed(trigger), fieldA),
       `return 'grew under high-gamma';`));
-    await engine.addReflex(reflex('storm-stand', condition(await embedder.embed(trigger), fieldB),
+    await engine.addReflex(reflex('storm-stand', trigger, condition(await embedder.embed(trigger), fieldB),
       `return 'grew under high-eta';`));
 
     const resA = await engine.run({ trigger, context: { exojField: { gamma: 0.9, eta: 0.1, delta: 0.2, iota: 0.5 } } });
@@ -183,7 +183,7 @@ describe('field-conditioned pinch (the ExoJ-Pincher seam)', () => {
     const engine = new PincherEngine({ embedder, store, veto: new DefaultVeto(), hitThreshold: 0.8 });
     const trigger = 'tend the boundary';
     const fieldA = encodeField({ gamma: 0.9, eta: 0, delta: 0, iota: 0 });
-    await engine.addReflex(reflex('a-stand', condition(await embedder.embed(trigger), fieldA),
+    await engine.addReflex(reflex('a-stand', trigger, condition(await embedder.embed(trigger), fieldA),
       `return 'field-A reflex';`));
 
     // Query with the SAME trigger but a maximally different field:

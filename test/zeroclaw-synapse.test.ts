@@ -91,9 +91,15 @@ test('serve: foreign trigger misses cleanly (exit 4), nothing learned or written
 test('cache-integrity law: raw engine recall is FUZZY (documented), serve enforces exact context_sha', async () => {
   const engine = await engineWithSpecs(join(HERE, 'fixtures'));
   const drifted = fixtureTrigger().replace('face0000', 'face0001');
-  // raw engine: one-hex drift still cosines above hit threshold — recall is fuzzy BY DESIGN
+  // raw engine: one-hex drift still cosines above hit threshold — recall is fuzzy
+  // BY DESIGN, so the drifted trigger is offered the reflex but does not run it
   const fuzzy = await engine.run({ trigger: drifted });
-  assert.equal(fuzzy.kind, 'hit');
+  assert.equal(fuzzy.kind, 'confirm');
+  assert.ok(fuzzy.kind === 'confirm' && fuzzy.score >= 0.8);
+  assert.equal('output' in fuzzy, false);
+  // and the serve CLI treats that near match as a miss, with no payload
+  const near = await serveOnce({ trigger: drifted, specDir: join(HERE, 'fixtures') });
+  assert.deepEqual([near.result.kind, near.exitCode, near.spec], ['confirm', 4, undefined]);
   // serve layer: exact context_sha256 prefilter makes drifted context ineligible
   const { result, exitCode } = await serveOnce({
     trigger: fixtureTrigger(),

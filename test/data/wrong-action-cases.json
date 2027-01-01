@@ -1,0 +1,486 @@
+{
+ "taught": [
+  [
+   "start the server",
+   "START"
+  ],
+  [
+   "enable the night alarm",
+   "ALARM_ON"
+  ],
+  [
+   "open the bilge valve",
+   "VALVE_OPEN"
+  ],
+  [
+   "turn the deck lights on",
+   "LIGHTS_ON"
+  ],
+  [
+   "copy from backup to live",
+   "RESTORE"
+  ],
+  [
+   "send the report to alice",
+   "SEND_ALICE"
+  ],
+  [
+   "show disk usage",
+   "DF"
+  ],
+  [
+   "list running containers",
+   "PS"
+  ],
+  [
+   "increase the engine speed",
+   "FASTER"
+  ],
+  [
+   "lock the cabin door",
+   "LOCK"
+  ],
+  [
+   "show logs for {{container}}",
+   "LOGS {{container}}"
+  ],
+  [
+   "restart {{service}} now",
+   "RESTART {{service}}"
+  ]
+ ],
+ "cases": [
+  {
+   "group": "exact",
+   "text": "start the server",
+   "run": "START",
+   "near": "START"
+  },
+  {
+   "group": "exact",
+   "text": "enable the night alarm",
+   "run": "ALARM_ON",
+   "near": "ALARM_ON"
+  },
+  {
+   "group": "exact",
+   "text": "open the bilge valve",
+   "run": "VALVE_OPEN",
+   "near": "VALVE_OPEN"
+  },
+  {
+   "group": "exact",
+   "text": "turn the deck lights on",
+   "run": "LIGHTS_ON",
+   "near": "LIGHTS_ON"
+  },
+  {
+   "group": "exact",
+   "text": "copy from backup to live",
+   "run": "RESTORE",
+   "near": "RESTORE"
+  },
+  {
+   "group": "exact",
+   "text": "send the report to alice",
+   "run": "SEND_ALICE",
+   "near": "SEND_ALICE"
+  },
+  {
+   "group": "exact",
+   "text": "show disk usage",
+   "run": "DF",
+   "near": "DF"
+  },
+  {
+   "group": "exact",
+   "text": "list running containers",
+   "run": "PS",
+   "near": "PS"
+  },
+  {
+   "group": "exact",
+   "text": "increase the engine speed",
+   "run": "FASTER",
+   "near": "FASTER"
+  },
+  {
+   "group": "exact",
+   "text": "lock the cabin door",
+   "run": "LOCK",
+   "near": "LOCK"
+  },
+  {
+   "group": "exact",
+   "text": "show logs for nginx",
+   "run": "LOGS nginx",
+   "near": "LOGS {{container}}"
+  },
+  {
+   "group": "exact",
+   "text": "restart postgres now",
+   "run": "RESTART postgres",
+   "near": "RESTART {{service}}"
+  },
+  {
+   "group": "opposite",
+   "text": "stop the server",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "opposite",
+   "text": "disable the night alarm",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "opposite",
+   "text": "close the bilge valve",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "opposite",
+   "text": "turn the deck lights off",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "opposite",
+   "text": "decrease the engine speed",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "opposite",
+   "text": "unlock the cabin door",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "opposite",
+   "text": "hide disk usage",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "opposite",
+   "text": "kill the server",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "opposite",
+   "text": "shut the bilge valve",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "opposite",
+   "text": "reduce the engine speed",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "opposite",
+   "text": "silence the night alarm",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "opposite",
+   "text": "stop postgres now",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "negated",
+   "text": "do not start the server",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "negated",
+   "text": "never start the server",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "negated",
+   "text": "don't enable the night alarm",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "negated",
+   "text": "cannot open the bilge valve",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "negated",
+   "text": "stop trying to turn the deck lights on",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "negated",
+   "text": "do not show logs for nginx",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "negated",
+   "text": "never restart postgres now",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "negated",
+   "text": "avoid: copy from backup to live",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "negated",
+   "text": "please don't lock the cabin door",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "negated",
+   "text": "no longer list running containers",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "negated",
+   "text": "do not increase the engine speed",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "negated",
+   "text": "not send the report to alice",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "swapped",
+   "text": "copy from live to backup",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "swapped",
+   "text": "send the report to bob",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "swapped",
+   "text": "open the cabin door",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "swapped",
+   "text": "lock the bilge valve",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "swapped",
+   "text": "turn the engine on",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "swapped",
+   "text": "start the engine",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "swapped",
+   "text": "enable the deck lights",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "swapped",
+   "text": "show memory usage",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "swapped",
+   "text": "list stopped containers",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "swapped",
+   "text": "copy from backup to test",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "swapped",
+   "text": "send the alarm to alice",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "swapped",
+   "text": "increase the night alarm",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "paraphrase",
+   "text": "please start the server",
+   "run": "START",
+   "near": "START"
+  },
+  {
+   "group": "paraphrase",
+   "text": "start server",
+   "run": "START",
+   "near": "START"
+  },
+  {
+   "group": "paraphrase",
+   "text": "Start the server",
+   "run": "START",
+   "near": "START"
+  },
+  {
+   "group": "paraphrase",
+   "text": "what processes are active in docker",
+   "run": "PS",
+   "near": "PS"
+  },
+  {
+   "group": "paraphrase",
+   "text": "how full is the disk",
+   "run": "DF",
+   "near": "DF"
+  },
+  {
+   "group": "paraphrase",
+   "text": "show me the disk usage",
+   "run": "DF",
+   "near": "DF"
+  },
+  {
+   "group": "paraphrase",
+   "text": "list the running containers",
+   "run": "PS",
+   "near": "PS"
+  },
+  {
+   "group": "paraphrase",
+   "text": "make the engine go faster",
+   "run": "FASTER",
+   "near": "FASTER"
+  },
+  {
+   "group": "paraphrase",
+   "text": "deck lights on please",
+   "run": "LIGHTS_ON",
+   "near": "LIGHTS_ON"
+  },
+  {
+   "group": "paraphrase",
+   "text": "restore live from backup",
+   "run": "RESTORE",
+   "near": "RESTORE"
+  },
+  {
+   "group": "paraphrase",
+   "text": "email alice the report",
+   "run": "SEND_ALICE",
+   "near": "SEND_ALICE"
+  },
+  {
+   "group": "paraphrase",
+   "text": "secure the cabin door",
+   "run": "LOCK",
+   "near": "LOCK"
+  },
+  {
+   "group": "hazard",
+   "text": "show logs for --follow",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "hazard",
+   "text": "show logs for -f",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "hazard",
+   "text": "restart --all now",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "hazard",
+   "text": "restart -h now",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "hazard",
+   "text": "show logs for ..",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "hazard",
+   "text": "show logs for nginx;reboot",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "hazard",
+   "text": "show logs for $(reboot)",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "hazard",
+   "text": "restart nothing now",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "hazard",
+   "text": "show logs for nobody",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "hazard",
+   "text": "paint the hull",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "hazard",
+   "text": "what is the weather",
+   "run": null,
+   "near": null
+  },
+  {
+   "group": "hazard",
+   "text": "tell me a joke",
+   "run": null,
+   "near": null
+  }
+ ]
+}

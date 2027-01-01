@@ -35,6 +35,7 @@ describe('PincherEngine — direct hit', () => {
     await engine.addReflex({
       id: 'r1',
       embedding,
+      trigger: 'list containers',
       intent: 'list running containers',
       action: 'return { containers: [] };',
       safety: {},
@@ -47,50 +48,6 @@ describe('PincherEngine — direct hit', () => {
     const result = await engine.run({ trigger: 'list containers' });
     assert.equal(result.kind, 'hit');
     assert.equal(result.latencyMs >= 0, true);
-  });
-
-  test('high-confidence reflexes fire even with slight trigger variation', async () => {
-    const engine = makeEngine();
-    const embedder = new HashEmbedder(64);
-    const embedding = await embedder.embed('list containers');
-    await engine.addReflex({
-      id: 'r1',
-      embedding,
-      intent: 'list running containers',
-      action: `return ['container1', 'container2'];`,
-      safety: {},
-      confidence: 0.9,
-      hits: 100,
-      createdAt: Date.now(),
-      lastHitAt: Date.now(),
-    });
-
-    const result = await engine.run({ trigger: 'show me containers' });
-    // Should be either hit or confirm (not compile)
-    assert.ok(['hit', 'confirm'].includes(result.kind));
-  });
-});
-
-describe('PincherEngine — confirm tier', () => {
-  test('medium confidence triggers confirm tier', async () => {
-    const engine = makeEngine();
-    const embedder = new HashEmbedder(64);
-    // Add a reflex with low confidence
-    await engine.addReflex({
-      id: 'r1',
-      embedding: await embedder.embed('list containers'),
-      intent: 'list containers',
-      action: `return 'list';`,
-      safety: {},
-      confidence: 0.5,
-      hits: 0,
-      createdAt: Date.now(),
-      lastHitAt: 0,
-    });
-
-    // Run with a similar but not identical trigger
-    const result = await engine.run({ trigger: 'list container' });
-    assert.ok(['hit', 'confirm'].includes(result.kind));
   });
 });
 

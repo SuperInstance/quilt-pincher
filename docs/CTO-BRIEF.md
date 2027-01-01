@@ -13,7 +13,7 @@ engine serves them read-only, two ledgers keep the loop receipted.
 ## What it does & for whom
 For agents (and their operators) that repeat the same operations constantly:
 the FAST tier answers hot triggers with no LLM and no marginal cost; the MEDIUM
-tier confirms ambiguous matches; the SLOW tier (optional) compiles new reflexes.
+tier offers near matches and runs none of them until confirmed; the SLOW tier (optional) compiles new reflexes.
 The production consumer is `zeroclaw` (fleet-seeds' Python tool), which files
 `zeroclaw-reflex-spec/v1` specs that pincher serves via a CLI with an
 exit-code contract (0 hit / 4 miss / 5 vetoed) and a hash-only traffic ledger.

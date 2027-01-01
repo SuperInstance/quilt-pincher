@@ -20,8 +20,8 @@ share one code path; only storage and compiler availability differ per tier.
                        └───────┬──────────────┬──────────────────────┘
                         ≥0.80  │      0.55–0.80│              <0.55
                        ┌───────▼───┐   ┌──────▼─────┐   ┌──────────▼─────────┐
-                       │ execute   │   │ confirm+   │   │ compile cell (ai): │
-                       │ (program) │   │ execute    │   │ Compiler → Reflex  │
+                       │ same words│   │ offer only │   │ compile cell (ai): │
+                       │ → execute │   │ confirm()→ │   │ Compiler → Reflex  │
                        └───────┬───┘   └──────┬─────┘   └──────────┬─────────┘
                                ▼              ▼                    │
                        ┌──────────────────────────────┐              │
@@ -63,7 +63,7 @@ re-check its own journal before trusting the content.
    literal (`return {...};`), and `cites`/`origin_row` ride inside the served
    JSON. The exact-`context_sha256` eligibility filter is the cache-integrity
    law (raw recall stays deliberately fuzzy).
-4. **Veto before every execution** — `executeDirectly`, `confirmAndExecute`,
+4. **Veto before every execution** — `runReflex` (hits and `confirm()`), near-match offers,
    and `compileAndStore` all consult the veto first; a refusal is a first-class
    result kind (`vetoed` with reason), never a thrown error.
 5. **The tier thresholds are configuration, not convention** — `hitThreshold`
@@ -72,7 +72,7 @@ re-check its own journal before trusting the content.
 6. **Federation propagates mutations** — `MemoryReflexStore.upstream` receives
    every local insert and delete (one-directional fan-out hook; the upstream
    R2/FederatedArtifactStore mirror of the README is the not-yet-built consumer).
-7. **Exit-code contract of the synapse** — 0 hit/confirm, 4 no-match (caller
+7. **Exit-code contract of the synapse** — 0 hit, 4 no exact match (caller
    falls through to LLM), 5 vetoed, 1 error, 2 usage; ledger rows carry hashes
    only. Tests pin all of these (`test/zeroclaw-synapse.test.ts`,
    `test/fb3-ledger.test.ts`).

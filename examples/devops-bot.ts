@@ -3,9 +3,10 @@
  *
  * The bot starts with zero reflexes. Each time you ask it to do
  * something, it either hits a learned reflex (<50ms) or compiles
- * a new one via the LLM and stores it for next time.
+ * a new one via the LLM and stores it for next time. A request that is
+ * only similar to a learned one runs nothing until the user agrees.
  */
-import { cloudSheet, runPinch, type Pinch } from '../src/index.js';
+import { cloudSheet, type Pinch } from '../src/index.js';
 
 async function main() {
   // 1. Build a cloud sheet with a fake LLM compiler
@@ -25,39 +26,25 @@ async function main() {
 
   console.log('═══ Pincher devops bot ═══\n');
 
-  // 2. First pinch — unknown, gets compiled
-  console.log('First pinch: "list running containers"');
-  const r1 = await runPinch(sheet, {
-    trigger: 'list running containers',
-    context: { host: 'prod-01' },
-  });
-  console.log('  →', r1.kind, '(' + r1.latencyMs + 'ms)\n');
+  // 2. Ask for things. `sameThing` stands in for the user's answer when the bot
+  //    offers a near match.
+  const ask = async (trigger: string, sameThing = false) => {
+    const pinch: Pinch = { trigger, context: { host: 'prod-01' } };
+    console.log(`Ask: "${trigger}"`);
+    let r = await sheet.engine.run(pinch);
+    if (r.kind === 'confirm') {
+      console.log(`  → confirm: did you mean "${r.reflex.trigger}"? ${sameThing ? 'yes' : 'no'}`);
+      r = sameThing ? await sheet.engine.confirm(r.reflex, pinch) : await sheet.engine.reject(pinch);
+    }
+    console.log('  →', r.kind, '(' + r.latencyMs + 'ms)\n');
+  };
 
-  // 3. Second pinch — similar, should hit
-  console.log('Second pinch: "show me running containers"');
-  const r2 = await runPinch(sheet, {
-    trigger: 'show me running containers',
-    context: { host: 'prod-01' },
-  });
-  console.log('  →', r2.kind, '(' + r2.latencyMs + 'ms)\n');
+  await ask('list running containers');             // unknown: compiled
+  await ask('list running containers');             // the same words: hit
+  await ask('show me running containers', true);    // similar, and meant: confirmed
+  await ask('stop running containers');             // similar, not meant: compiled
 
-  // 4. Third pinch — completely new, compile again
-  console.log('Third pinch: "check disk space"');
-  const r3 = await runPinch(sheet, {
-    trigger: 'check disk space',
-    context: { host: 'prod-01' },
-  });
-  console.log('  →', r3.kind, '(' + r3.latencyMs + 'ms)\n');
-
-  // 5. Fourth pinch — similar to #3
-  console.log('Fourth pinch: "how much disk"');
-  const r4 = await runPinch(sheet, {
-    trigger: 'how much disk',
-    context: { host: 'prod-01' },
-  });
-  console.log('  →', r4.kind, '(' + r4.latencyMs + 'ms)\n');
-
-  // 6. Stats
+  // 3. Stats
   console.log('Total reflexes in DB:', await sheet.engine.size());
 }
 

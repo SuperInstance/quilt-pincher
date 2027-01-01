@@ -43,7 +43,7 @@
   static store; no Rust code in-tree).
 - `SECURITY.md`, `CODEOWNERS`, `LICENSE` (Apache-2.0), `.editorconfig`,
   `.eslintrc.cjs`, `tsconfig.json` (strict, noUncheckedIndexedAccess),
-  `package.json` (v0.1.0, zero runtime deps), `package-lock.json`,
+  `package.json` (v0.2.0, zero runtime deps), `package-lock.json`,
   `assets/splash.png`, `examples/devops-bot.ts`.
 
 ## Pre-existing docs (before wave-69)
