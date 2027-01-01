@@ -5,10 +5,10 @@
 ## What you get
 A TypeScript reflex engine with three behavior tiers — FAST (<50 ms design
 target; ~2-3 ms measured for a serve round-trip in this container), MEDIUM
-(confirm-then-execute), SLOW (LLM compiles a new reflex, optional) — plus a
+(near match, offered but not run), SLOW (LLM compiles a new reflex, optional) — plus a
 production CLI (`serve`) that answers triggers from a directory of zeroclaw
 reflex specs with **zero tokens** on a hit. The engine is one npm package
-(`@quilt/pincher`, version 0.1.0, Apache-2.0) with zero runtime dependencies.
+(`@quilt/pincher`, version 0.2.0, Apache-2.0) with zero runtime dependencies.
 
 | tier | platform | LLM? | storage | status in-repo |
 |---|---|---|---|---|
@@ -44,7 +44,7 @@ A foreign trigger misses cleanly and tells the caller to fall through to the LLM
 ```bash
 echo "order:no-such-order" > /tmp/t2.txt
 npx tsx src/cli/serve.ts --trigger-file /tmp/t2.txt --spec-dir test/fixtures
-# exit 4 → "no match below confirm threshold" — zeroclaw's cue to run its LLM
+# exit 4 → no exact match — zeroclaw's cue to run its LLM
 ```
 
 ## Everyday usage
@@ -55,7 +55,7 @@ node dist/cli/serve.js --trigger-file <path> --spec-dir <dir> \
      [--field-json '{"gamma":0.5,"eta":0.2,"delta":0.8,"iota":0.1}'] \
      [--context-sha256 <digest>] [--ledger <path>] [--stats <path>]
 ```
-Exit codes: `0` hit/confirm (payload JSON on stdout) · `4` no match (fall
+Exit codes: `0` hit (payload JSON on stdout) · `4` no exact match (fall
 through to LLM) · `5` vetoed · `1` error · `2` usage. `--field-json` conditions
 retrieval on an ExoJ field state (same trigger, different field → different
 reflex). `--context-sha256` restricts eligibility to specs minted for that
@@ -84,10 +84,13 @@ const sheet = PincherSheet({
   // compiler: optional — without one, unknown pinches return an error instead of learning
 });
 const r = await runPinch(sheet, { trigger: 'list running containers', context: { host: 'prod-01' } });
-// r.kind: 'hit' | 'confirm' | 'compiled' | 'vetoed' | 'error'; r.latencyMs is measured
+// r.kind: 'hit' | 'confirm' | 'confirmed' | 'compiled' | 'vetoed' | 'error'; r.latencyMs is measured
 ```
-The tier router: top match `score >= 0.80` executes directly (`hit`);
-`0.55–0.80` confirms then executes (`confirm`); `< 0.55` compiles a new reflex
+The tier router: `score >= 0.80` with the same words as the reflex's `trigger`
+(or its `intent`, when it has no `trigger`) executes directly (`hit`). Any other
+match of `0.55` or more is `confirm`: nothing has run, and the caller calls
+`engine.confirm(r.reflex, pinch)` to run it or `engine.reject(pinch)` to compile
+a new reflex. `< 0.55` compiles a new reflex
 (`compiled`) when a compiler is configured. Thresholds are configurable
 (`hitThreshold`, `confirmThreshold`, `executionTimeoutMs` default 5000).
 
@@ -103,6 +106,7 @@ processes and platforms (string-seeded, spine-pinned).
 await sheet.engine.addReflex({
   id: 'reflex-manual-1',
   embedding: await sheet.engine['embedder' as never] /* or embed once yourself */,
+  trigger: 'list running containers',       // these words run it without asking
   intent: 'list running containers',
   action: 'return exec("docker ps --format {{.Names}}")',  // executed via new Function — see gotchas
   safety: { network: 'local', filesystem: 'read', sandbox: 'wasm' },
@@ -123,7 +127,7 @@ wraps the payload as a DATA literal, never code.
 | `exportNail()` returns a bundle with zero reflexes | known stub: `allReflexes()` returns `[]` | use `MemoryReflexStore.all()` directly (the `buildNail` path in `platforms/esp32.ts`) — or wait for the pagination fix |
 | reflexes vanish on restart | the memory store is in-memory; `SqliteReflexStore` does not persist yet | export your reflexes programmatically; persistence is an open item |
 | CI fails on "SPINE BREAK" | the HDC layer changed (dimension, seed grammar, thermometer) without re-pinning | recompute `npx tsx test/hdc-spine.mjs` and update `SPINE_SHA256` in BOTH workflows in the same commit, stating why |
-| same trigger matches the wrong reflex after many edits | raw recall is cosine-fuzzy by design | at the serve boundary the `context_sha256` exactness law is the integrity instrument; in library use, raise `hitThreshold` |
+| a similar request comes back as `confirm` and nothing happens | similar words are not the same request, so the engine will not run it unasked | show `r.reflex.intent` to the user, then `engine.confirm` or `engine.reject`; or teach the new wording as its own reflex |
 | `CloudflareAIEmbedder` returns hash-like vectors | it is a stub falling back to `HashEmbedder` | inject a real embedder via `cloudSheet({embedderApi})` or `QuiltAIEmbedder` with your own delegate |
 
 ## FAQ

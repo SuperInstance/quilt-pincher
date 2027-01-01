@@ -35,7 +35,7 @@ export class ESP32Engine {
   /** Pre-load a .nail bundle. Reflexes are embedded on the device. */
   async loadNail(bundle: EmbeddedNail, embedder: OfflineEmbedder): Promise<void> {
     for (const reflex of bundle.reflexes) {
-      const embedding = await embedder.embed(reflex.intent);
+      const embedding = await embedder.embed(reflex.trigger ?? reflex.intent);
       await this.engine.addReflex({ ...reflex, embedding });
     }
   }

@@ -18,7 +18,7 @@
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
 [![typescript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](./tsconfig.json)
 [![node](https://img.shields.io/badge/node-%3E%3D18-green.svg)](./package.json)
-[![version](https://img.shields.io/badge/version-0.1.0-orange.svg)](./package.json)
+[![version](https://img.shields.io/badge/version-0.2.0-orange.svg)](./package.json)
 [![platform](https://img.shields.io/badge/platform-cloud%20%7C%20workstation%20%7C%20esp32-blue)](./src/platforms)
 
 ---
@@ -61,8 +61,8 @@ The same Quilt sheet runs on all three. The cells that need LLM compilation just
 │                    ▼                                          │
 │  ┌──────────────────┐  ┌────────────────┐  ┌──────────────┐ │
 │  │ score ≥ 0.80     │  │ score 0.55-0.80 │  │ score < 0.55 │ │
-│  │ execute directly │  │ confirm + run  │  │ compile new  │ │
-│  │ (program cell)   │  │ (listener cell)│  │ (ai cell)    │ │
+│  │ and same words:  │  │ or other words:│  │ compile new  │ │
+│  │ execute          │  │ offer, no run  │  │ (ai cell)    │ │
 │  └──────────────────┘  └────────────────┘  └──────┬───────┘ │
 │                                                   │         │
 │                    ┌──────────────────────────────▼────┐    │
@@ -104,8 +104,31 @@ const result = await runPinch(sheet, {
 });
 console.log(result.kind);
 // → "error": the reflex DB is empty and no compiler is configured.
-//   examples/devops-bot.ts passes one, and then you see compiled, hit, confirm
+//   examples/devops-bot.ts passes one, and then you see compiled, confirm, hit
 ```
+
+### Near matches never run by themselves
+
+An action runs on its own only when the request uses the words its reflex was
+taught with. Anything merely similar comes back as `confirm`, with nothing run,
+and your code decides:
+
+```ts
+const pinch = { trigger: 'disable the night alarm' };   // taught: "enable the night alarm"
+const r = await sheet.engine.run(pinch);
+if (r.kind === 'confirm') {
+  // r.reflex.intent is what it would do; r.score is how close the match was
+  if (await askTheUser(r.reflex.intent)) await sheet.engine.confirm(r.reflex, pinch);
+  else await sheet.engine.reject(pinch);                // compile a new reflex instead
+}
+```
+
+Before 0.2.0 the `confirm` tier ran the action without asking, and so did a high
+score on different words (`set trim to -5` ran `set trim to 5`).
+[test/wrong-action.test.ts](test/wrong-action.test.ts) replays the 72 requests
+that exposed it. When you upgrade: a `confirm` result no longer has an `output`,
+and a reflex whose `intent` is not its trigger needs the new `trigger` field to
+run unasked.
 
 Read [docs/ONBOARDING.md](docs/ONBOARDING.md) before feeding it reflexes you did
 not write: actions run through `new Function` with full Node privileges.

@@ -75,6 +75,7 @@ export async function loadZeroclawSpecs(
     out.push({
       id: spec.id,
       embedding: await embedder.embed(spec.trigger),
+      trigger: spec.trigger,
       intent: spec.intent,
       action: `return ${JSON.stringify(payload)};`,
       safety: { sandbox: 'none', network: 'none', filesystem: 'none', timeoutMs: 100 },

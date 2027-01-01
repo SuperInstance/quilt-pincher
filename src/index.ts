@@ -7,7 +7,7 @@
  * The same code path:
  *   1. embeds the trigger
  *   2. matches against the reflex database
- *   3. executes the top match (or compiles a new reflex)
+ *   3. executes an exact match, offers a near one, or compiles a new reflex
  *   4. vetoes unsafe execution
  *   5. persists the reflex for next time
  *

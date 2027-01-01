@@ -6,8 +6,9 @@
  *
  * Loads every zeroclaw reflex spec in --spec-dir, embeds the trigger file
  * verbatim (deterministic — same bytes, same HDC embedding), and answers:
- *   exit 0  hit/confirm — payload JSON on stdout
- *   exit 4  no match below confirm threshold (zeroclaw falls through to LLM)
+ *   exit 0  hit — payload JSON on stdout
+ *   exit 4  no exact match (zeroclaw falls through to LLM). A near match is
+ *           reported as kind 'confirm' with no payload: nothing was run
  *   exit 5  vetoed
  *   exit 1  error
  *
@@ -90,12 +91,13 @@ export async function serveOnce(opts: ServeOptions): Promise<ServeAnswer> {
     ...(opts.field ? { context: { exojField: opts.field } } : {}),
   });
   switch (result.kind) {
-    case 'hit':
-    case 'confirm': {
+    case 'hit': {
       const reflexId = result.reflex.id;
       const spec = specs.find((s) => s.id === reflexId);
       return { result, exitCode: 0, spec, specsLoaded: specs.length };
     }
+    case 'confirm': return { result, exitCode: 4, specsLoaded: specs.length };
+    case 'confirmed': // unreachable: serve never confirms
     case 'compiled': return { result, exitCode: 0, specsLoaded: specs.length }; // unreachable without a compiler
     case 'vetoed': return { result, exitCode: 5, specsLoaded: specs.length };
     case 'error': {
@@ -147,10 +149,10 @@ export async function main(argv: string[]): Promise<number> {
     kind: answer.result.kind,
     latencyMs: answer.result.latencyMs,
     specId: answer.spec?.id ?? null,
-    output: answer.result.kind === 'hit' || answer.result.kind === 'confirm' || answer.result.kind === 'compiled'
-      ? answer.result.output : null,
+    output: 'output' in answer.result ? answer.result.output : null,
     error: answer.result.kind === 'error' ? answer.result.error
-      : answer.result.kind === 'vetoed' ? answer.result.reason : null,
+      : answer.result.kind === 'vetoed' ? answer.result.reason
+      : answer.result.kind === 'confirm' ? `near match only (${answer.result.reflex.id}); nothing was run` : null,
   }));
   return answer.exitCode;
 }

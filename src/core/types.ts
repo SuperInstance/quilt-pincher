@@ -37,6 +37,11 @@ export interface Reflex {
   id: string;
   /** The trigger embedding (vector). */
   embedding: number[];
+  /**
+   * The request this reflex was taught with. Only the same words run it without
+   * confirmation. When absent, `intent` is used.
+   */
+  trigger?: string;
   /** Human-readable intent. */
   intent: string;
   /** The action to execute (code, command, or cell URI). */
@@ -58,7 +63,10 @@ export interface Reflex {
 /** The result of a pinch. */
 export type PinchResult =
   | { kind: 'hit'; reflex: Reflex; output: unknown; latencyMs: number }
-  | { kind: 'confirm'; reflex: Reflex; output: unknown; latencyMs: number }
+  /** A near match. NOTHING HAS RUN: pass `reflex` to `engine.confirm()` to run it. */
+  | { kind: 'confirm'; reflex: Reflex; score: number; latencyMs: number }
+  /** A near match that the caller confirmed, now run. */
+  | { kind: 'confirmed'; reflex: Reflex; output: unknown; latencyMs: number }
   | { kind: 'compiled'; reflex: Reflex; output: unknown; latencyMs: number }
   | { kind: 'vetoed'; reason: string; latencyMs: number }
   | { kind: 'error'; error: string; latencyMs: number };
@@ -94,9 +102,9 @@ export interface PincherConfig {
   store: ReflexStore;
   compiler?: Compiler;
   veto?: Veto;
-  /** Threshold for direct hit (default 0.80). */
+  /** Threshold for direct hit (default 0.80). The words must match as well. */
   hitThreshold?: number;
-  /** Threshold for confirmation (default 0.55). */
+  /** Threshold for offering a near match (default 0.55). */
   confirmThreshold?: number;
   /** Maximum time for a reflex execution (default 5000ms). */
   executionTimeoutMs?: number;

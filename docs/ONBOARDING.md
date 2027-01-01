@@ -34,7 +34,7 @@ npx tsx src/cli/serve.ts --trigger-file /tmp/trigger.txt --spec-dir test/fixture
 
 ## Reading order (paths, not vibes)
 1. `src/core/types.ts` — the whole vocabulary: `Pinch`, `Reflex`, `PinchResult`, `Embedder`, `ReflexStore`, `Compiler`, `Veto`, `NailBundle`.
-2. `src/core/engine.ts` — the three-tier router (0.80 hit / 0.55 confirm), veto gate, confidence law, execution timeout, and the disclosed unsandboxed eval.
+2. `src/core/engine.ts` — the three-tier router (0.80 and same words: hit / 0.55: offered as `confirm`, not run), veto gate, confidence law, execution timeout, and the disclosed unsandboxed eval.
 3. `src/cells/sheet.ts` — the 6-cell sheet descriptor (pinch/match/execute/veto/compile/store).
 4. `src/hdc/hypervector.ts` + `exoj-field.ts` + `hdc-embedder.ts` — FB1: ±1 Int8Array algebra, the γ/η/Δ/ι field encoding, and the model-free embedder.
 5. `src/cli/serve.ts` + `src/adapters/zeroclaw-spec.ts` — FB2/FB3: the real synapse, exit-code contract, and the two-ledger loop.

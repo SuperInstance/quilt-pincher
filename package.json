@@ -1,6 +1,6 @@
 {
   "name": "@quilt/pincher",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A reflex engine built entirely from Quilt cells. Pinch in, match a reflex, execute. <50ms, no LLM, zero marginal cost. Federates across cloud, workstation, and ESP32.",
   "license": "Apache-2.0",
   "type": "module",
