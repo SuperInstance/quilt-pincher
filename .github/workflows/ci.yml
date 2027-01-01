@@ -16,6 +16,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 env:
   # Pinned 2026-10-03 from two independent local processes. If a legitimate
   # change alters embeddings (dimension, seed grammar, thermometer), update
