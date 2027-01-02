@@ -1,5 +1,5 @@
 /**
- * @quilt/pincher — core types
+ * @superinstance/quilt-pincher — core types
  *
  * A reflex engine built from Quilt cells. Every layer of the engine
  * (pinch, match, execute, veto, store) is a cell.

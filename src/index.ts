@@ -1,5 +1,5 @@
 /**
- * @quilt/pincher — main entry
+ * @superinstance/quilt-pincher — main entry
  *
  * A reflex engine built entirely from Quilt cells. The engine is
  * a Quilt sheet that runs on cloud, workstation, and ESP32.

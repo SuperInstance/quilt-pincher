@@ -135,7 +135,7 @@ re-check its own journal before trusting the content.
   then `npm publish --access public --provenance` with `NODE_AUTH_TOKEN` from
   the `NPM_TOKEN` repository secret. Credentials model: the token lives ONLY
   as a GitHub Actions secret (env var name `NPM_TOKEN`); nothing is committed;
-  no npm publication is receipted yet, so `@quilt/pincher` on the registry is
+  no npm publication is receipted yet, so `@superinstance/quilt-pincher` on the registry is
   UNVERIFIED.
 - **Security process**: SECURITY.md — email `security@superinstance.dev` or
   GitHub private vulnerability reporting; acknowledge ≤3 business days, triage

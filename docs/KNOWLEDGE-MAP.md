@@ -51,7 +51,7 @@
   ASCII architecture, install/quickstart (aspirational: imports `@quilt/core`),
   the `.nail` bundle story, and the ecosystem map. Wave-69 appended only the
   Documentation section. Truth note: its quick start and `npm install
-  @quilt/pincher` line are ahead of the tree (see ONBOARDING gotchas).
+  @superinstance/quilt-pincher` line are ahead of the tree (see ONBOARDING gotchas).
 - `docs/ESP32_PORT.md` — the no_std port spec (Cargo.toml sketch, sample
   `#![no_std]` usage, flash-size estimate 100KB-1MB).
 - `SECURITY.md` — vulnerability reporting process and the cell trust model
@@ -114,7 +114,7 @@ This repo keeps no `receipts/` directory; its proof surface is:
   named negatives.
 Unverified items, stated plainly: the `<50 ms` headline (design target; ~2-3 ms
 measured only on the fixture in this container), any npm publication of
-`@quilt/pincher`, the ESP32 port's existence, and all three-tier persistence
+`@superinstance/quilt-pincher`, the ESP32 port's existence, and all three-tier persistence
 claims.
 
 ## How to search further
