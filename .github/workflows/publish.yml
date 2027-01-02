@@ -3,7 +3,7 @@
 #
 # FALSIFIER: if the publish step fails with an auth error, the action item
 # is setting the NPM_TOKEN repository secret (fine-grained, expiring, scoped
-# to @quilt/pincher — ask the org owners). Do NOT fix it by committing any
+# to @superinstance/quilt-pincher — ask the org owners). Do NOT fix it by committing any
 # long-lived token to this repo; that would rebuild the credential problem
 # this workflow exists to avoid. --provenance signs the tarball to this
 # workflow run via GitHub OIDC, so a published version is verifiably the

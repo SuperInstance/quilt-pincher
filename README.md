@@ -79,7 +79,7 @@ The same Quilt sheet runs on all three. The cells that need LLM compilation just
 
 ## ✦ Install
 
-`@quilt/pincher` is not on npm, and it has no runtime dependencies. From a clone:
+`@superinstance/quilt-pincher` has no runtime dependencies. Once it is on npm, `npm install @superinstance/quilt-pincher` adds it to a project. From a clone:
 
 ```bash
 git clone https://github.com/SuperInstance/quilt-pincher.git

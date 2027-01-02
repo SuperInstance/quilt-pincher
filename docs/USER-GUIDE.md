@@ -8,7 +8,7 @@ target; ~2-3 ms measured for a serve round-trip in this container), MEDIUM
 (near match, offered but not run), SLOW (LLM compiles a new reflex, optional) — plus a
 production CLI (`serve`) that answers triggers from a directory of zeroclaw
 reflex specs with **zero tokens** on a hit. The engine is one npm package
-(`@quilt/pincher`, version 0.2.0, Apache-2.0) with zero runtime dependencies.
+(`@superinstance/quilt-pincher`, version 0.2.0, Apache-2.0) with zero runtime dependencies.
 
 | tier | platform | LLM? | storage | status in-repo |
 |---|---|---|---|---|
@@ -21,8 +21,7 @@ reflex specs with **zero tokens** on a hit. The engine is one npm package
 git clone https://github.com/SuperInstance/quilt-pincher && cd quilt-pincher
 npm install        # devDependencies only; the package itself has zero runtime deps
 ```
-Note: `npm install @quilt/pincher` (README's line) presumes an npm publish that
-is configured but not receipted; cloning is the honest path today.
+`npm install @superinstance/quilt-pincher` works once the package is published. Until then, use the clone.
 
 ## First success in 5 minutes
 Run the serve CLI against the shipped fixture (this is the zeroclaw synapse —

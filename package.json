@@ -1,8 +1,16 @@
 {
-  "name": "@quilt/pincher",
+  "name": "@superinstance/quilt-pincher",
   "version": "0.2.0",
   "description": "A reflex engine built entirely from Quilt cells. Pinch in, match a reflex, execute. <50ms, no LLM, zero marginal cost. Federates across cloud, workstation, and ESP32.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SuperInstance/quilt-pincher.git"
+  },
+  "homepage": "https://github.com/SuperInstance/quilt-pincher#readme",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -12,6 +20,7 @@
   ],
   "scripts": {
     "build": "tsc",
+    "prepack": "npm run build",
     "test": "tsx --test test/*.test.ts",
     "lint": "eslint 'src/**/*.ts' 'test/**/*.ts'",
     "typecheck": "tsc --noEmit"
